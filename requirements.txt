@@ -1,0 +1,7 @@
+# First install the unchanged SigmaDock and its CUDA/PyG dependencies.
+# Add these within that same environment; do not replace the torch/CUDA stack.
+hydra-core
+omegaconf
+posebusters
+spyrmsd
+pytest

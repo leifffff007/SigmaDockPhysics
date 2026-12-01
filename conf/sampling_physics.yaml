@@ -1,0 +1,124 @@
+# @package _global_
+# Locked baseline sampling config + Rigid-Body Physics Corrector plugin
+# All code lives under SigmaDockPhysics/ without modifying sigmadock/.
+
+defaults:
+  - _self_
+
+# Short CLI overrides: ckpt=... data_dir=... experiment=posebusters
+ckpt: null
+data_dir: null
+experiment: null
+
+experiments:
+  name: null
+  sdf_regex: ".*ligand.sdf$"
+
+inference:
+  inference_datafront: null
+  ligand_sdf: null
+  protein_pdb: null
+  reference_sdf: null
+
+# GLOBAL SETTINGS
+seed: 0
+run_tag: sampling_physics
+output_dir: null
+num_seeds: 1
+
+hydra:
+  run:
+    dir: .
+  output_subdir: null
+
+hardware:
+  devices: [0]
+  accelerator: auto
+  strategy: auto
+  precision: 32
+  deterministic: true
+  cuda_precision: high
+
+graph:
+  fragmentation_strategy: canonical
+  sample_conformer: true
+  alignment_tries: 0
+  pocket_distance_cutoff: 5.0
+  pocket_com_noise: 0.25
+  pocket_distance_noise: 0.5
+  pocket_coordinate_jitter: 0.02
+  random_rotation: false
+  use_esm_embeddings: false
+  ignore_conjugated_torsion: false
+  ignore_triangulation: false
+
+# Locked historical baseline: 25 time points -> 24 reverse updates, EDM, t_min=0.002, noise_scale=0.5
+diffusion:
+  num_steps: 25
+  t_min: 0.002
+  rho: 3.0
+  noise_scale: 0.5
+  noise_decay: 2.0
+  discretization: edm
+  solver: euler
+  use_true_scores: false
+  verbose: false
+
+# Rigid-Body Newton-Euler Physics Corrector (Arm A: none | Arm B: posthoc | Arm C: in_sampling)
+physics_guidance:
+  mode: none                # none | posthoc | in_sampling
+
+  # In-sampling time schedule (Arm C)
+  t_start: 0.45
+  t_tight: 0.20
+  num_iters_mid: 1
+  num_iters_late: 1
+  final_steps_count: 2
+  num_iters_final: 4
+
+  # Post-hoc budget (Arm B) — align with Arm C total num_grad_evals for fair comparison
+  posthoc_iters: 23
+
+  # 1) Cross-fragment covalent term E_cov
+  k_bond_mid: 2.0
+  k_bond_tight: 20.0
+  k_angle_mid: 1.0
+  k_angle_tight: 10.0
+
+  # 2) Scale-normalized smooth cross-fragment chiral term E_chiral
+  k_chiral_base: 2.0
+  k_chiral_flip: 10.0
+  chiral_tau: 0.05
+  enable_sp2_planar: true
+  k_planar: 2.0
+
+  # 3) Intra-ligand inter-fragment soft-core repulsion E_intra (topo dist >= 3)
+  k_intra: 10.0
+  intra_vdw_scale: 0.75
+
+  # 4) Protein-ligand soft-core repulsion E_pl
+  k_pl: 10.0
+  pl_vdw_scale: 0.78
+
+  # Newton-Euler step & numerical safeguards
+  step_size_T: 0.02
+  step_size_R: 0.02
+  inertia_damping: 0.25     # Å^2
+  max_trans_step_A: 0.30    # Å per corrector iteration
+  max_rot_step_deg: 10.0    # degrees per corrector iteration
+
+data:
+  batch_size: 32
+  num_workers: 4
+  data_dir: null
+  blacklist: null
+
+model:
+  model_id: null
+  ckpt_dir: null
+  cached_s03_dir: cache
+  use_ema: true
+
+postprocessing:
+  scoring: vinardo
+  bust_config: redock

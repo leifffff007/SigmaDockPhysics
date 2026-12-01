@@ -1,0 +1,13 @@
+{
+  "status": "pass",
+  "sample": "5SAK_ZRY",
+  "device": "cpu",
+  "time_points": 25,
+  "reverse_updates": 24,
+  "exact_trajectory_and_final_coordinates": true,
+  "exact_diagnostic_losses": true,
+  "exact_rng_states": true,
+  "original_wall_s": 11.122991437092423,
+  "wrapped_wall_s": 11.01562082208693,
+  "note": "Real original sampler vs guided_sampler none on the SAME prebuilt graph. Not an end-to-end DataLoader or GPU performance benchmark."
+}

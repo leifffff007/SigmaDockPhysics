@@ -1,0 +1,15 @@
+{
+  "repository": "https://github.com/alvaroprat97/sigmadock",
+  "commit": "64c7e84608a46eb6bcd82353465c72bf4f919e2d",
+  "license": "BSD-3-Clause",
+  "adapted_files": {
+    "guided_sampling.py": {
+      "source": "src/sigmadock/diff/sampling.py",
+      "source_sha256": "04147a6e5236f408f1e74fe5e7bb6e76e148c3f83ead1652e9d428ca2a9e3afb"
+    },
+    "run_sample.py": {
+      "source": "scripts/sample.py",
+      "source_sha256": "6d83e55d0fdcbc35c4a0f0fb0dab21bb96e68ce648f79998da79d957e2779d43"
+    }
+  }
+}
